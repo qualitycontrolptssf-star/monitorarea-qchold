@@ -5,7 +5,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "monitor-qchold",
+      "database_name": "qc-hold-db",
       "database_id": "d7c331fd-19e5-4677-81f1-db2f94dbecca"
     }
   ]
