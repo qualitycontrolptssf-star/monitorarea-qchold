@@ -43,17 +43,34 @@ th{color:var(--mut);font-weight:600;padding:11px 8px;border-bottom:2px solid var
 .cols{display:flex;gap:18px;align-items:flex-end;height:190px}.cols div{flex:1;display:flex;gap:4px;align-items:flex-end;justify-content:center;height:100%;position:relative;padding-bottom:22px}
 .cols span{width:26px;text-align:center;color:#fff;background:var(--nav);min-height:18px}.cols span+span{background:var(--hold)}.cols em{position:absolute;bottom:0;font-style:normal}
 body:not(.admin) .adm{display:none}body.produksi [data-del],body.produksi [data-ledit],body.produksi [data-ldel],body.produksi #addl{display:none}
+@media screen{:root{--bg:#f2f4fb;--card:#fff;--ink:#171a35;--mut:#676c8a;--line:#e5e7f3;--nav:#2b2f77;--acc:#5146e5;--hold:#dc3252;--wait:#c97a06;--out:#0e8f6b}
+aside{background:linear-gradient(175deg,#1b1d4f,#37318f 60%,#5146a8)}aside button{border-radius:10px;margin:2px 0}aside button.on,aside button:hover{background:#ffffff24;box-shadow:none}
+h1{font-size:25px;letter-spacing:-.3px}button,input,select,textarea{border-radius:10px}button{transition:.15s}button:hover{filter:brightness(.96)}
+button:focus-visible{outline:3px solid #8b83ff}.pri{box-shadow:0 4px 12px #5146e544}
+.wrap,.plot,.cards,dialog{border-radius:16px;box-shadow:0 6px 24px #24286a12}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpis button{border:0;text-align:left;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 20px #24286a26}
+.kpis strong{display:block;font-size:38px;line-height:1.2}.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dgrid .plot{margin:0}.plot h3{margin:0 0 12px;font-size:15px}
+.row i{background:linear-gradient(90deg,#5146e5,#8b83ff);border-radius:8px}.cols span{border-radius:6px 6px 0 0;background:#5146e5}
+.donut{width:170px;height:170px;border-radius:50%;margin:auto;display:grid;place-items:center}.donut b{background:#fff;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:30px}
+.leg{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr}}
+@media print{.kpis button{border:1px solid #000}}
 </style></head><body>
-<aside><b>Quality Control<small>PT Selamat Sempurna, Tbk.</small></b><p>Karantina Hold</p>
+<aside><b>Quality Control<small>PT Selamat Sempurna, Tbk.</small></b><button data-page="dash">Dashboard</button><p>Karantina Hold</p>
 <button data-f="aktif">Sedang di area Hold</button><button data-f="keluar">Sudah keluar</button><button data-f="semua">Semua data</button><p>Analisis mutu</p><button data-page="ulang">P/N berulang di-hold</button><button data-page="lolos">Rekap kelolosan QC</button><button data-page="grafik">Pareto dan tren</button><p class="adm">Admin</p><button class="adm" data-page="users">Pengguna</button><button class="adm" data-page="log">Riwayat perubahan</button><p id="who"></p></aside>
 <main>
-<section id="p-hold"><h1>Monitor Produk di Area Karantina Hold</h1><p class="sub">Status produk tertahan. Lebih dari 7 hari ditandai merah.</p>
+<p id="msg" role="status"></p>
+<section id="p-dash"><h1>Dashboard Mutu</h1><p class="sub" id="tgl"></p><div class="kpis" id="kpis"></div>
+<div class="dgrid"><div class="plot"><h3>Komposisi status Hold</h3><div id="donut"></div></div><div class="plot"><h3>Tren 6 bulan: Hold dan kelolosan (merah)</h3><div class="cols" id="dtren"></div></div>
+<div class="plot"><h3>Lama produk di area Hold</h3><div id="umur"></div></div><div class="plot"><h3>PCS di Hold per area</h3><div id="perarea"></div></div>
+<div class="plot"><h3>5 produk tertahan paling lama</h3><div id="tua"></div></div><div class="plot"><h3>5 P/N paling sering di-hold</h3><div id="sering"></div></div></div></section>
+<section id="p-hold" hidden><h1>Monitor Produk di Area Karantina Hold</h1><p class="sub">Status produk tertahan. Lebih dari 7 hari ditandai merah.</p>
 <div class="cards" id="cards"></div>
 <div class="bar">
 <input id="q" placeholder="Cari nama, P/N, masalah"><select id="area"></select>
 <button class="pri" id="add">Tambah produk</button><button id="reload">Muat ulang</button><button onclick="print()">Cetak</button><button id="xhold">Ekspor Excel</button><button id="key">Keluar</button>
 </div>
-<p id="msg" role="status"></p>
 <div class="wrap"><table><thead><tr><th>Status</th><th>Tgl masuk</th><th>Area</th><th>Nama produk</th><th>P/N</th><th>Jumlah (PCS)</th><th>Masalah</th><th>Foto lampiran</th><th>Keputusan</th><th>Pemberi keputusan</th><th>Tgl keputusan</th><th>Paraf &amp; nama PJ</th><th>Tgl keluar</th><th class="act">Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>QAD-SSS/D0116 Ver 1.2</p></section>
 <section id="p-ulang" hidden><h1>P/N berulang karena di-hold</h1><p class="sub">P/N yang masuk Karantina Hold 2 kali atau lebih, dari yang paling sering.</p>
@@ -84,7 +101,7 @@ body:not(.admin) .adm{display:none}body.produksi [data-del],body.produksi [data-
 </div><p id="err" style="color:var(--hold)"></p><button class="pri">Simpan</button> <button type="button" id="cancel">Batal</button></form></dialog>
 <dialog id="zoom"><img id="big" alt="Foto lampiran" style="max-width:100%;max-height:75vh;display:block"><button id="tutup">Tutup</button></dialog>
 <script>
-var lolos=[],page="hold",lid=null,data=[],filter="aktif",editId=null,paraf="",foto="",busy=false,draw=false;
+var lolos=[],page="dash",lid=null,data=[],filter="aktif",editId=null,paraf="",foto="",busy=false,draw=false;
 var ST={hold:["Di-hold","--hold"],wait:["Harus dipindahkan","--wait"],out:["Sudah keluar","--out"]};
 function $(i){return document.getElementById(i)}
 function st(r){return r.tgl_keluar?"out":r.keputusan?"wait":"hold"}
@@ -107,7 +124,7 @@ function charts(){
   $("pareto").innerHTML=ks.map(function(k){sum+=g[k];return "<div class='row'><span>"+esc(k)+"</span><span><i style='width:"+g[k]/g[ks[0]]*100+"%'></i></span><span>"+g[k]+" ("+Math.round(sum/l.length*100)+"%)</span></div>"}).join("")||"Belum ada data.";
   var now=new Date(),months=[5,4,3,2,1,0].map(function(i){return new Date(now.getFullYear(),now.getMonth()-i,1).toLocaleDateString("en-CA").slice(0,7)});
   var v=months.map(function(m){return[bulanDari(data,"tgl_masuk",m),bulanDari(lolos,"tgl",m)]}),max=Math.max(1,...v.flat());
-  $("tren").innerHTML=months.map(function(m,i){return "<div>"+v[i].map(function(n){return "<span style='height:"+n/max*100+"%'>"+n+"</span>"}).join("")+"<em>"+m+"</em></div>"}).join("")
+  $("tren").innerHTML=months.map(function(m,i){return "<div>"+v[i].map(function(n){return "<span style='height:"+n/max*100+"%'>"+n+"</span>"}).join("")+"<em>"+m+"</em></div>"}).join("");$("dtren").innerHTML=$("tren").innerHTML
 }
 $("src").onchange=charts;
 function ekspor(nama,cols,rows){
@@ -137,8 +154,24 @@ function renderExtra(){
 function openL(r){lid=r?r.id:null;$("fl").reset();$("errl").textContent="";if(r)[...$("fl").elements].forEach(function(el){if(el.name)el.value=r[el.name]});$("dl").showModal()}
 $("fl").onsubmit=async function(e){e.preventDefault();try{await api(lid?"PUT":"POST","/lolos"+(lid?"/"+lid:""),Object.fromEntries(new FormData($("fl"))));$("dl").close();load()}catch(x){$("errl").textContent=x.message}};
 $("addl").onclick=function(){openL()};$("batall").onclick=function(){$("dl").close()};$("bulan").onchange=function(){renderExtra()};
+function bars(list,unit){var max=Math.max(1,...list.map(function(x){return x[1]}));return list.map(function(x){return "<div class='row'><span>"+esc(x[0])+"</span><span><i style='width:"+x[1]/max*100+"%'></i></span><span>"+x[1]+" "+unit+"</span></div>"}).join("")||"Belum ada data."}
+function top5(o){return Object.keys(o).map(function(k){return[k,o[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5)}
+function dash(){
+  var aktif=data.filter(function(r){return !r.tgl_keluar});
+  function n(s){return data.filter(function(r){return st(r)===s}).length}
+  $("tgl").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  var k=[["Masih di area Hold",aktif.length,aktif.reduce(function(a,r){return a+r.jumlah},0)+" PCS","#4338ca","#6d63f0","data-f='aktif'"],["Menunggu keputusan",n("hold"),"Perlu tindakan QC","#b81d45","#e8536b","data-f='hold'"],["Harus dipindahkan",n("wait"),"Sudah ada keputusan","#a85d00","#d98a12","data-f='wait'"],["Kelolosan QC open",lolos.filter(function(r){return r.status==="Open"}).length,lolos.length+" kasus total","#0b6e55","#17a37c","data-page='lolos'"]];
+  $("kpis").innerHTML=k.map(function(c){return "<button "+c[5]+" style='--a:"+c[3]+";--b:"+c[4]+"'>"+c[0]+"<strong>"+c[1]+"</strong>"+c[2]+"</button>"}).join("");
+  var t=data.length||1,a=n("hold")/t*100,b=a+n("wait")/t*100;
+  $("donut").innerHTML="<div class='donut' style='background:"+(data.length?"conic-gradient(var(--hold) 0 "+a+"%,var(--wait) 0 "+b+"%,var(--out) 0)":"var(--line)")+"'><b>"+data.length+"</b></div><div class='leg'><span style='--c:var(--hold)'>Di-hold "+n("hold")+"</span><span style='--c:var(--wait)'>Harus pindah "+n("wait")+"</span><span style='--c:var(--out)'>Keluar "+n("out")+"</span></div>";
+  function usia(x,y){return aktif.filter(function(r){var h=hari(r);return h>=x&&h<=y}).length}
+  $("umur").innerHTML=bars([["0-2 hari",usia(0,2)],["3-7 hari",usia(3,7)],["8-14 hari",usia(8,14)],["Lebih dari 14 hari",usia(15,1e9)]],"produk");
+  var ar={},pn={};aktif.forEach(function(r){ar[r.area]=(ar[r.area]||0)+r.jumlah});data.forEach(function(r){pn[key(r.pn)]=(pn[key(r.pn)]||0)+1});
+  $("perarea").innerHTML=bars(top5(ar),"PCS");$("sering").innerHTML=bars(top5(pn),"kali");
+  $("tua").innerHTML=bars(aktif.map(function(r){return[r.nama+" ("+r.pn+")",hari(r)]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5),"hari")
+}
 function render(){
-  renderExtra();charts();["hold","ulang","lolos","grafik","users","log"].forEach(function(p){$("p-"+p).hidden=p!==page});
+  renderExtra();charts();dash();["dash","hold","ulang","lolos","grafik","users","log"].forEach(function(p){$("p-"+p).hidden=p!==page});
   var sel=$("area").value,areas=[...new Set(data.map(function(r){return r.area}))].sort();
   $("area").innerHTML='<option value="">Semua area</option>'+areas.map(function(a){return "<option>"+esc(a)+"</option>"}).join("");
   $("area").value=areas.includes(sel)?sel:"";
